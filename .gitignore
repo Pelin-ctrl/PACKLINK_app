@@ -1,0 +1,7 @@
+vendor/
+node_modules/
+web/dist/
+.bundle/
+.DS_Store
+storage/*.pstore
+storage/session_secret

@@ -1,0 +1,20 @@
+{
+  "name": "packlink-media-miniapp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Мобильный веб-апп «Медиа» PACKLINK: Ruby API (Sinatra) + фронт на webpack",
+  "scripts": {
+    "build": "webpack --mode production",
+    "watch": "webpack --mode development --watch",
+    "start": "bundle exec rackup -p 4100"
+  },
+  "devDependencies": {
+    "copy-webpack-plugin": "^12.0.2",
+    "css-loader": "^7.1.2",
+    "css-minimizer-webpack-plugin": "^7.0.0",
+    "html-webpack-plugin": "^5.6.3",
+    "mini-css-extract-plugin": "^2.9.2",
+    "webpack": "^5.97.0",
+    "webpack-cli": "^5.1.4"
+  }
+}
