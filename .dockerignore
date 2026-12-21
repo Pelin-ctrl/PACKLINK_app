@@ -1,7 +1,0 @@
-node_modules
-vendor
-.bundle
-.git
-web/dist
-storage/*.pstore
-storage/session_secret
