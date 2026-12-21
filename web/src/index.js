@@ -2,7 +2,7 @@ import './site.css';
 import './extra.css';
 import { header, footer, mediaPage, articlePage, authDialog, favoritesPage, actionsHtml, commentsHtml } from './html';
 import { initBurger, initMedia, initToc } from './behaviors';
-import { get, call } from './api';
+import { get, call, rebase, routePath, READ_ONLY } from './api';
 
 let siteData;
 let user = null;
@@ -20,6 +20,7 @@ const ERRORS = {
 const errorText = (e) => ERRORS[e.code] || 'Не получилось. Попробуйте ещё раз.';
 
 async function loadUser() {
+  if (READ_ONLY) { user = null; return; }
   try { user = (await get('/api/me')).user; } catch (e) { user = null; }
 }
 
@@ -67,7 +68,7 @@ async function renderFavorites() {
   let posts = [];
   if (user) posts = (await get('/api/favorites')).posts;
   const host = document.getElementById('main');
-  host.innerHTML = favoritesPage(posts, user);
+  host.innerHTML = rebase(favoritesPage(posts, user));
   host.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-unfavorite]');
     if (!b) return;
@@ -78,23 +79,24 @@ async function renderFavorites() {
 
 async function route() {
   const app = document.getElementById('app');
-  const article = /^\/media\/([^/]+)\/?$/.exec(location.pathname);
-  const favorites = /^\/favorites\/?$/.test(location.pathname);
+  const article = /^\/media\/([^/]+)\/?$/.exec(routePath());
+  const favorites = !READ_ONLY && /^\/favorites\/?$/.test(routePath());
   try {
     siteData = siteData || await get('/api/site');
     await loadUser();
     let body = '';
     if (article) body = articlePage(await get(`/api/articles/${encodeURIComponent(article[1])}`), siteData);
     else if (!favorites) body = mediaPage(await get('/api/media'));
-    app.innerHTML = `<a class="skip-link" href="#main">${siteData.header.skip_link}</a>${header(siteData, user)}<main id="main">${body}</main>${footer(siteData)}${authDialog()}`;
+    app.innerHTML = rebase(`<a class="skip-link" href="#main">${siteData.header.skip_link}</a>${header(siteData, user)}<main id="main">${body}</main>${footer(siteData)}${READ_ONLY ? '' : authDialog()}`);
+    if (READ_ONLY) document.querySelectorAll('[data-article-actions], [data-comments]').forEach((n) => n.remove());
     document.body.classList.remove('nav-open');
     window.scrollTo(0, 0);
     if (article) document.title = `${document.querySelector('.article__title').textContent} — PACKLINK`;
     else document.title = `${favorites ? 'Избранное' : 'Медиа'} — PACKLINK`;
     initBurger();
     if (favorites) await renderFavorites();
-    else if (article) { initToc(); await renderArticleExtras(article[1]); } else initMedia();
-    initAuthDialog();
+    else if (article) { initToc(); if (!READ_ONLY) await renderArticleExtras(article[1]); } else initMedia();
+    if (!READ_ONLY) initAuthDialog();
   } catch (e) {
     app.textContent = 'Не получилось загрузить. Проверьте соединение и обновите страницу.';
   }

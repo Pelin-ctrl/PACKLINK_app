@@ -52,6 +52,11 @@ module PacklinkMedia
       list
     end
 
+    def slugs
+      load!
+      article_slugs
+    end
+
     def article_exists?(slug)
       load!
       article_slugs.include?(slug)

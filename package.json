@@ -6,7 +6,8 @@
   "scripts": {
     "build": "webpack --mode production",
     "watch": "webpack --mode development --watch",
-    "start": "bundle exec rackup -p 4100"
+    "start": "bundle exec rackup -p 4100",
+    "build:static": "STATIC=1 BASE=${BASE:-/} webpack --mode production && ruby script/export_static.rb && cp web/dist/index.html web/dist/404.html"
   },
   "devDependencies": {
     "copy-webpack-plugin": "^12.0.2",

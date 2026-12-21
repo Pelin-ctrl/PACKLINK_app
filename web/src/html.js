@@ -28,7 +28,7 @@ const searchText = (...p) => p.flat().filter((x) => !blank(x)).join(' ').toLower
 const img = (src, cls, w, h) => (blank(src)
   ? `<span class="${cls} media-ph" aria-hidden="true"></span>`
   : `<img class="${cls}" src="${esc(src)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async">`);
-const likes = (p) => (p.href ? `<p class="media-likes" aria-label="Нравится: ${Number(p.likes) || 0}"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${Number(p.likes) || 0}</p>` : '');
+const likes = (p) => (p.href && !__STATIC__ ? `<p class="media-likes" aria-label="Нравится: ${Number(p.likes) || 0}"><svg class="icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.4A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>${Number(p.likes) || 0}</p>` : '');
 const title = (tag, cls, text, href) => `<${tag} class="${cls}">${blank(href) ? esc(text) : `<a href="${esc(href)}" data-link>${esc(text)}</a>`}</${tag}>`;
 
 export const siteHref = (site, href) => (href === '/media/' ? '/' : href);
@@ -40,8 +40,9 @@ export function header(site, user) {
           <a class="site-nav__link" href="${esc(siteHref(site, n.href))}"${n.href === '/media/' ? ' data-link' : ''} aria-describedby="nav-hint-${i}">${esc(n.label)}</a>
           <span class="site-nav__hint" id="nav-hint-${i}" role="tooltip">${esc(n.hint)}</span>
         </li>`).join('') + `
-        <li class="site-nav__item"><a class="site-nav__link" href="/favorites" data-link>Избранное</a></li>`;
-  const authBtn = (cls) => (user
+${__STATIC__ ? '' : `
+        <li class="site-nav__item"><a class="site-nav__link" href="/favorites" data-link>Избранное</a></li>`}`;
+  const authBtn = (cls) => (__STATIC__ ? '' : user
     ? `<button class="btn btn--accent ${cls}" type="button" data-logout title="${esc(user.name)}">Выйти</button>`
     : `<button class="btn btn--accent ${cls}" type="button" data-auth-open>Войти</button>`);
   return `<header class="site-header">
